@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import contatoRoutes from '.app/routes/contatoRoutes.js';
+import contatoRoutes from '../routes/contatoRoutes.js';
 
 const router = Router();
 
