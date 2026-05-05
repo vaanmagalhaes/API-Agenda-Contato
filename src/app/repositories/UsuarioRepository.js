@@ -1,28 +1,28 @@
-import conexao from "../database/index.js";
+import prisma from "../database/index.js"; // Novo caminho para a conexão com o prisma
 
 class UsuarioRepository {
-    async executarQuery(sql, params = []) {
-        try {
-            const [rows] = await conexao.query(sql, params);
-            return rows;
-        } catch (erro) {
-            console.error('Erro na query de usuário:', erro.message);
-            throw erro;
-        }
+
+    // Criar um novo usuário
+    async create(dados) {
+        return await prisma.usuario.create({
+            data: dados
+        });
     }
 
-    // Para o cadastro (Register)
-    async create(usuario) {
-        const sql = 'INSERT INTO usuarios SET ?';
-        return await this.executarQuery(sql, usuario);
-    }
-
-    // Para o login (procurar por email)
+    // Buscar usuário por e-mail
     async findByEmail(email) {
-        const sql = 'SELECT * FROM usuarios WHERE email = ?';
-        const result = await this.executarQuery(sql, [email]);
-        return result[0]; // Retorna o primeiro usuário encontrado
+        return await prisma.usuario.findUnique({
+            where: { email: email }
+        });
     }
+
+    // Buscar por ID
+    async findById(id) {
+        return await prisma.usuario.findUnique({
+            where: { id: Number(id) }
+        });
+    }
+
 }
 
-export default UsuarioRepository;
+export default new UsuarioRepository();

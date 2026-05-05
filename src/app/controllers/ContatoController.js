@@ -1,10 +1,10 @@
 import ContatoRepository from '../repositories/ContatoRepository.js';
 
 class ContatoController {
-    // 1. Criamos a instância aqui
-    repository = new ContatoRepository();
+    // 1. Cria a instância aqui
+    repository = ContatoRepository;
 
-    // 2. Usamos Arrow Functions (=>) para o "this" nunca sumir
+    // 2. Arrow Functions (=>) para o "this" nunca sumir
     index = async (req, res) => {
         try {
             const row = await this.repository.findAll();
@@ -13,7 +13,7 @@ class ContatoController {
             }
             return res.status(200).json(row);
         } catch (erro) {
-            console.error('ERRO NO INDEX:', erro); // <--- Isso vai mostrar o erro real no terminal
+            console.error('ERRO NO INDEX:', erro);
             return res.status(500).json({ message: 'Erro interno do servidor.' });
         }
     }

@@ -3,9 +3,8 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
 class AuthController {
-    // Instanciando o Repository para não precisar do SQL direto aqui no Controller
     // O Repository é a ponte entre o Controller e o banco de dados, mantendo a lógica de acesso aos dados organizada e separada da lógica de negócios do Controller.
-    repository = new UsuarioRepository();
+    repository = UsuarioRepository;
     
     // A SECRET é a "chave mestre" que assina o token. 
     // Sem ela, ninguém consegue falsificar um acesso à minha API.
@@ -37,8 +36,7 @@ class AuthController {
     login = async (req, res) => {
         const { email, senha } = req.body;
         try {
-            // Primeiro: O e-mail existe no banco?
-            const usuario = await this.repository.findByEmail(email);
+            const usuario = await UsuarioRepository.findByEmail(email);
 
             if (!usuario) {
                 // Usar a mesma mensagem para e-mail ou senha 
@@ -47,7 +45,7 @@ class AuthController {
             }
 
             // Segundo: A senha digitada bate com o hash salvo no banco?
-            // O bcrypt faz essa comparação matematicamente pra você.
+            // O bcrypt faz essa comparação.
             const senhaValida = await bcrypt.compare(senha, usuario.senha);
 
             if (!senhaValida) {
@@ -71,5 +69,4 @@ class AuthController {
     }
 }
 
-// Exportamos a instância pronta para as rotas usarem
 export default new AuthController();
