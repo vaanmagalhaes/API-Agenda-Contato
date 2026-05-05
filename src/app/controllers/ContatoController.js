@@ -1,68 +1,73 @@
 import ContatoRepository from '../repositories/ContatoRepository.js';
 
 class ContatoController {
-    // 1. Cria a instância aqui
     repository = ContatoRepository;
 
-    // 2. Arrow Functions (=>) para o "this" nunca sumir
-    index = async (req, res) => {
+    index = async (request, reply) => { // Fastify usa (request, reply)
         try {
-            const row = await this.repository.findAll();
-            if (row.length === 0) {
-                return res.status(404).json({ message: 'Nenhum contato encontrado.' });
+            const rows = await this.repository.findAll();
+            if (rows.length === 0) {
+                // No Fastify, .status() vira .code() e .json() vira .send()
+                return reply.code(404).send({ message: 'Nenhum contato encontrado.' });
             }
-            return res.status(200).json(row);
+            return rows; 
         } catch (erro) {
             console.error('ERRO NO INDEX:', erro);
-            return res.status(500).json({ message: 'Erro interno do servidor.' });
+            return reply.code(500).send({ message: 'Erro interno do servidor.' });
         }
     }
 
-    show = async (req, res) => {
-        const id = req.params.id;
+    show = async (request, reply) => {
+        const id = request.params.id; // O acesso aos parâmetros continua igual
         try {
             const row = await this.repository.findById(id);
-            if (!row || row.length === 0) {
-                return res.status(404).json({ message: 'Contato não encontrado.' });
+            if (!row) {
+                return reply.code(404).send({ message: 'Contato não encontrado.' });
             }
-            return res.status(200).json(row[0]);
+            return row;
         } catch (erro) {
             console.error('ERRO NO SHOW:', erro);
-            return res.status(500).json({ message: 'Erro interno do servidor.' });
+            return reply.code(500).send({ message: 'Erro interno do servidor.' });
         }
     }
 
-    store = async (req, res) => {
-        const params = req.body;
+    store = async (request, reply) => {
+        const params = request.body; // O corpo da requisição continua em request.body
         try {
             await this.repository.createContato(params);
-            return res.status(201).json({ message: 'Contato criado com sucesso.'});
+            return reply.code(201).send({ message: 'Contato criado com sucesso.'});
         } catch (erro) {
             console.error('ERRO NO STORE:', erro);
-            return res.status(500).json({ message: 'Erro interno do servidor.' });
+            return reply.code(500).send({ message: 'Erro interno do servidor.' });
         }
     }
 
-    update = async (req, res) => {
-        const id = req.params.id;
-        const params = req.body;
+    update = async (request, reply) => {
+        const id = request.params.id;
+        const params = request.body;
         try {
+            const existe = await this.repository.findById(id);
+            if(!existe) return reply.code(404).send({ message: 'Não encontrado.' });
+
             await this.repository.updateContato(id, params);
-            return res.status(200).json({ message: 'Contato atualizado com sucesso.' });
+            return reply.code(200).send({ message: 'Contato atualizado com sucesso.' });
         } catch (erro) {
             console.error('ERRO NO UPDATE:', erro);
-            return res.status(500).json({ message: 'Erro interno do servidor.' });
+            return reply.code(500).send({ message: 'Erro interno do servidor.' });
         }
     }
 
-    delete = async (req, res) => {
-        const id = req.params.id;
+    delete = async (request, reply) => {
+        const id = request.params.id;
         try {
+            const existe = await this.repository.findById(id);
+            if(!existe) return reply.code(404).send({ message: 'Não encontrado.' });
+
             await this.repository.deleteContato(id);
-            return res.status(200).json({ message: 'Contato excluído com sucesso.' });
+            return reply.code(200).send({ message: 'Contato excluído com sucesso.' });
         } catch (erro) {
             console.error('ERRO NO DELETE:', erro);
-            return res.status(500).json({ message: 'Erro interno do servidor.' });
+            return reply.code(500).send({ message: 'Erro interno do servidor.' });
         }
     }
 }
